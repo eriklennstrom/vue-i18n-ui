@@ -1,0 +1,76 @@
+{
+  "name": "i18n-live-editor",
+  "version": "0.1.0",
+  "description": "Visual i18n translation editor for Vue and Nuxt development",
+  "keywords": [
+    "vue",
+    "nuxt",
+    "i18n",
+    "vue-i18n",
+    "translation",
+    "editor",
+    "devtools",
+    "localization"
+  ],
+  "license": "MIT",
+  "author": "Erik Lennstrom",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eriklennstrom/i18n-live-editor.git"
+  },
+  "homepage": "https://github.com/eriklennstrom/i18n-live-editor#readme",
+  "bugs": {
+    "url": "https://github.com/eriklennstrom/i18n-live-editor/issues"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/nuxt/module.mjs",
+      "require": "./dist/nuxt/module.cjs"
+    },
+    "./nuxt": {
+      "import": "./dist/nuxt/module.mjs",
+      "require": "./dist/nuxt/module.cjs"
+    },
+    "./vue": {
+      "import": "./dist/vue/index.mjs",
+      "require": "./dist/vue/index.cjs"
+    }
+  },
+  "main": "./dist/nuxt/module.cjs",
+  "module": "./dist/nuxt/module.mjs",
+  "types": "./dist/types.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "nuxt-module-build build",
+    "dev": "nuxi dev playground",
+    "dev:prepare": "nuxt-module-build build --stub && nuxi prepare playground",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@nuxtjs/i18n": {
+      "optional": true
+    },
+    "nuxt": {
+      "optional": true
+    },
+    "vue-i18n": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@nuxt/kit": "^3.14.0",
+    "@nuxt/module-builder": "^0.8.0",
+    "@nuxt/schema": "^3.14.0",
+    "@nuxtjs/i18n": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "nuxt": "^3.14.0",
+    "typescript": "^5.6.0",
+    "vue": "^3.5.0"
+  }
+}
