@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/vue/**/*.ts", "src/vue/**/*.vue", "src/shared/**/*.ts", "src/shared/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", "playground"],
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  }
+}

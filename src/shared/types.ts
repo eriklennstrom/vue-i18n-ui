@@ -31,6 +31,12 @@ export interface I18nLiveEditorOptions {
    * @default true
    */
   showToggle?: boolean
+
+  /**
+   * Enable the editor (useful to gate by environment)
+   * @default true
+   */
+  enabled?: boolean
 }
 
 /**
