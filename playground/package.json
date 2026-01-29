@@ -1,0 +1,9 @@
+{
+  "name": "i18n-live-editor-playground",
+  "private": true,
+  "scripts": {
+    "dev": "nuxi dev",
+    "build": "nuxi build",
+    "generate": "nuxi generate"
+  }
+}

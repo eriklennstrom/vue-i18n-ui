@@ -1,0 +1,27 @@
+{
+  "hero": {
+    "title": "Éditez les traductions visuellement",
+    "subtitle": "Cliquez sur n'importe quel texte pour trouver et modifier sa traduction. Voyez les changements instantanément.",
+    "cta": "Commencer",
+    "learnMore": "En savoir plus"
+  },
+  "features": {
+    "title": "Fonctionnalités",
+    "fast": {
+      "title": "Ultra rapide",
+      "description": "Voyez vos modifications instantanément sans recharger la page."
+    },
+    "secure": {
+      "title": "Sûr et sécurisé",
+      "description": "Fonctionne uniquement en développement. Ne touche jamais la production."
+    },
+    "simple": {
+      "title": "Très simple",
+      "description": "Cliquez pour éditer. Aucune configuration complexe requise."
+    }
+  },
+  "pricing": {
+    "title": "Tarification",
+    "subtitle": "Gratuit et open source. Pour toujours."
+  }
+}

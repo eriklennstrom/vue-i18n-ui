@@ -1,0 +1,27 @@
+{
+  "hero": {
+    "title": "Edit translations visually",
+    "subtitle": "Click any text to find and edit its translation. See changes instantly.",
+    "cta": "Get Started",
+    "learnMore": "Learn More"
+  },
+  "features": {
+    "title": "Features",
+    "fast": {
+      "title": "Lightning Fast",
+      "description": "See your changes instantly without reloading the page."
+    },
+    "secure": {
+      "title": "Safe & Secure",
+      "description": "Only runs in development. Never touches production."
+    },
+    "simple": {
+      "title": "Dead Simple",
+      "description": "Click to edit. No complex setup required."
+    }
+  },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Free and open source. Forever."
+  }
+}
