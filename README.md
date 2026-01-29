@@ -70,7 +70,7 @@ For plain Vue 3 with vue-i18n, you need both the Vite plugin (for API endpoints)
 ```typescript
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { i18nLiveEditorVite } from 'i18n-live-editor/vue'
+import { i18nLiveEditorVite } from 'i18n-live-editor/vue/vite-plugin'
 
 export default defineConfig({
   plugins: [

@@ -6,9 +6,20 @@ export default defineBuildConfig({
     // Nuxt module
     {
       input: 'src/nuxt/module',
-      outDir: 'dist/nuxt',
       name: 'module',
-      externals: ['vue', '#app', '#imports', '@nuxt/kit', '@nuxt/schema'],
+    },
+    // Runtime files (preserves directory structure and Vue SFCs)
+    // Output to dist/nuxt/runtime to preserve path depth for shared imports
+    {
+      builder: 'mkdist',
+      input: 'src/nuxt/runtime',
+      outDir: 'dist/nuxt/runtime',
+    },
+    // Shared utilities (used by both Vue and Nuxt)
+    {
+      builder: 'mkdist',
+      input: 'src/shared',
+      outDir: 'dist/shared',
     },
   ],
   declaration: true,

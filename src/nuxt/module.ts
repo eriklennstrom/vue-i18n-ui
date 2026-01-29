@@ -59,7 +59,7 @@ export default defineNuxtModule<I18nLiveEditorOptions>({
 
     // Add client plugin that mounts the editor
     addPlugin({
-      src: resolve('./runtime/plugin.client'),
+      src: resolve('./nuxt/runtime/plugin.client'),
       mode: 'client',
     })
 
@@ -67,13 +67,13 @@ export default defineNuxtModule<I18nLiveEditorOptions>({
     addServerHandler({
       route: '/api/_i18n-live-editor/translations',
       method: 'get',
-      handler: resolve('./runtime/server/api/translations.get'),
+      handler: resolve('./nuxt/runtime/server/api/translations.get'),
     })
 
     addServerHandler({
       route: '/api/_i18n-live-editor/save',
       method: 'post',
-      handler: resolve('./runtime/server/api/save.post'),
+      handler: resolve('./nuxt/runtime/server/api/save.post'),
     })
 
     logger.success('i18n Live Editor loaded')
