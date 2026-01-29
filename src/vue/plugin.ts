@@ -2,6 +2,8 @@ import type { App } from 'vue'
 import { createApp, h } from 'vue'
 import I18nLiveEditorVue from './components/I18nLiveEditorVue.vue'
 import type { VueI18nLiveEditorOptions } from './types'
+import { setupDevtools } from './devtools'
+import styles from './style.css?raw'
 
 /**
  * Vue plugin that mounts the i18n Live Editor
@@ -25,12 +27,8 @@ import type { VueI18nLiveEditorOptions } from './types'
  */
 export const i18nLiveEditorPlugin = {
   install(app: App, options: VueI18nLiveEditorOptions = {}) {
-    // Only run in development
-    if (import.meta.env?.PROD) {
-      return
-    }
-
     const {
+      enabled = true,
       position = 'bottom-right',
       sidebarWidth = 420,
       shortcut = 'ctrl+shift+i',
@@ -39,10 +37,32 @@ export const i18nLiveEditorPlugin = {
       i18n,
     } = options
 
+    if (!enabled) return
+
     // Wait for DOM to be ready
     if (typeof document === 'undefined') return
 
+    // Setup Vue DevTools integration
+    const resolvedI18n = i18n || app.config.globalProperties.$i18n
+    if (resolvedI18n) {
+      setupDevtools(app, resolvedI18n)
+    }
+
+    const ensureStyles = () => {
+      const styleId = 'i18n-live-editor-styles'
+      if (document.getElementById(styleId)) return
+      try {
+        const style = document.createElement('style')
+        style.id = styleId
+        style.textContent = styles
+        document.head.appendChild(style)
+      } catch {
+        // Ignore style injection failures in non-browser/bundled environments
+      }
+    }
+
     const mount = () => {
+      ensureStyles()
       // Create container
       const container = document.createElement('div')
       container.id = 'i18n-live-editor-root'

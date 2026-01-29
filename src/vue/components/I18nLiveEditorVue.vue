@@ -54,6 +54,10 @@ const pageKeys = ref<Set<string>>(new Set())
 const elementMap = ref<Map<string, Set<Element>>>(new Map())
 const focusedField = ref<{ key: string; locale: string } | null>(null)
 
+// MutationObserver for tracking DOM changes
+let mutationObserver: MutationObserver | null = null
+let markDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
 // ============================================================================
 // i18n Helpers
 // ============================================================================
@@ -134,10 +138,13 @@ function updateLiveTranslation(key: string, locale: string, value: string): void
 // ============================================================================
 
 function injectHighlightStyles(): void {
+  // Use a separate ID for fallback highlight styles (in case plugin wasn't used)
+  if (document.getElementById('i18n-live-editor-highlight-styles')) return
+  // Also skip if main styles already include highlights
   if (document.getElementById('i18n-live-editor-styles')) return
 
   const style = document.createElement('style')
-  style.id = 'i18n-live-editor-styles'
+  style.id = 'i18n-live-editor-highlight-styles'
   style.textContent = `
     .i18n-live-editor-open [data-i18n-key] {
       cursor: pointer !important;
@@ -167,7 +174,7 @@ function injectHighlightStyles(): void {
 }
 
 function removeHighlightStyles(): void {
-  document.getElementById('i18n-live-editor-styles')?.remove()
+  document.getElementById('i18n-live-editor-highlight-styles')?.remove()
 }
 
 function markTranslationElements(): void {
@@ -254,6 +261,59 @@ function updateElementStates(): void {
       el.classList.remove('i18n-edited')
     }
   })
+}
+
+function debouncedMarkTranslations(): void {
+  if (markDebounceTimer) {
+    clearTimeout(markDebounceTimer)
+  }
+  markDebounceTimer = setTimeout(() => {
+    markTranslationElements()
+  }, 100)
+}
+
+function setupMutationObserver(): void {
+  if (mutationObserver) return
+
+  mutationObserver = new MutationObserver((mutations) => {
+    if (!isOpen.value || !translations.value) return
+
+    // Check if any mutations are outside our editor
+    const hasRelevantChanges = mutations.some(mutation => {
+      const target = mutation.target as Element
+      if (target.closest?.('.i18n-live-editor')) return false
+
+      // Check for added/removed nodes or text content changes
+      if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+        return true
+      }
+      if (mutation.type === 'characterData') {
+        return true
+      }
+      return false
+    })
+
+    if (hasRelevantChanges) {
+      debouncedMarkTranslations()
+    }
+  })
+
+  mutationObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  })
+}
+
+function disconnectMutationObserver(): void {
+  if (mutationObserver) {
+    mutationObserver.disconnect()
+    mutationObserver = null
+  }
+  if (markDebounceTimer) {
+    clearTimeout(markDebounceTimer)
+    markDebounceTimer = null
+  }
 }
 
 function detectPageTranslations(): void {
@@ -538,15 +598,16 @@ function handlePageClick(event: MouseEvent): void {
   const clickedText = target.innerText?.trim()
 
   if (!foundKey) {
-    if (!clickedText || clickedText.length < 2) return
+    // Only match unmarked elements if they have a direct/exact text match
+    // Skip if no text or if text is too long (likely a container with nested content)
+    if (!clickedText || clickedText.length < 2 || clickedText.length > 500) return
 
-    let bestMatchLength = 0
     const normalizedClickedText = clickedText.replace(/\s+/g, ' ').trim()
 
+    // Only do exact matching - no substring matching to avoid false positives
     for (const [key, entry] of Object.entries(translations.value.keys)) {
       if (key === normalizedClickedText) {
         foundKey = key
-        bestMatchLength = Infinity
         break
       }
 
@@ -556,18 +617,13 @@ function handlePageClick(event: MouseEvent): void {
 
         const normalizedValue = value.replace(/\s+/g, ' ').trim()
 
+        // Exact match only
         if (normalizedValue === normalizedClickedText) {
           foundKey = key
-          bestMatchLength = Infinity
           break
         }
-
-        if (normalizedClickedText.includes(normalizedValue) && normalizedValue.length > bestMatchLength) {
-          foundKey = key
-          bestMatchLength = normalizedValue.length
-        }
       }
-      if (bestMatchLength === Infinity) break
+      if (foundKey) break
     }
   }
 
@@ -597,10 +653,8 @@ function handlePageClick(event: MouseEvent): void {
     })
 
     setTimeout(() => { highlightedKey.value = null }, 2000)
-  } else if (markedElement || target.closest('a, button')) {
-    event.stopPropagation()
-    event.preventDefault()
   }
+  // Don't interfere with clicks that didn't match a translation
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -647,12 +701,14 @@ onMounted(() => {
   document.addEventListener('click', handlePageClick, true)
   document.addEventListener('keydown', handleKeydown)
   injectHighlightStyles()
+  setupMutationObserver()
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handlePageClick, true)
   document.removeEventListener('keydown', handleKeydown)
   removeHighlightStyles()
+  disconnectMutationObserver()
   document.body.classList.remove('i18n-live-editor-open')
   document.querySelectorAll('[data-i18n-key]').forEach(el => {
     el.removeAttribute('data-i18n-key')
@@ -814,84 +870,3 @@ watch(dirtyChanges, () => updateElementStates(), { deep: true })
   </div>
 </template>
 
-<style scoped>
-.i18n-live-editor { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; font-size: 14px; line-height: 1.5; }
-.i18n-live-editor__toggle { position: fixed; z-index: 99998; width: 48px; height: 48px; border-radius: 50%; background: #3b82f6; color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); transition: transform 0.2s, background 0.2s; }
-.i18n-live-editor__toggle--bottom-right { bottom: 20px; right: 20px; }
-.i18n-live-editor__toggle--bottom-left { bottom: 20px; left: 20px; }
-.i18n-live-editor__toggle--top-right { top: 20px; right: 20px; }
-.i18n-live-editor__toggle--top-left { top: 20px; left: 20px; }
-.i18n-live-editor__toggle:hover { background: #2563eb; transform: scale(1.05); }
-.i18n-live-editor__toggle--open { background: #64748b; }
-.i18n-live-editor__toggle--dirty { background: #f59e0b; }
-.i18n-live-editor__toggle--dirty:hover { background: #d97706; }
-.i18n-live-editor__badge { position: absolute; top: -4px; right: -4px; background: #ef4444; color: white; font-size: 11px; font-weight: 600; min-width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
-.i18n-live-editor__hint { position: fixed; z-index: 99998; background: #1e1e2e; color: #a6adc8; padding: 10px 14px; border-radius: 6px; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); pointer-events: none; }
-.i18n-live-editor__hint--bottom-right { bottom: 76px; right: 20px; }
-.i18n-live-editor__hint--bottom-left { bottom: 76px; left: 20px; }
-.i18n-live-editor__hint--top-right { top: 76px; right: 20px; }
-.i18n-live-editor__hint--top-left { top: 76px; left: 20px; }
-.i18n-live-editor__legend { display: flex; gap: 12px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #313244; font-size: 11px; color: #6c7086; }
-.i18n-live-editor__legend span { display: flex; align-items: center; gap: 4px; }
-.i18n-live-editor__dot { width: 10px; height: 10px; border-radius: 2px; }
-.i18n-live-editor__dot--blue { background: rgba(59, 130, 246, 0.8); }
-.i18n-live-editor__dot--orange { background: rgba(245, 158, 11, 0.6); }
-.i18n-live-editor__dot--red { background: rgba(248, 113, 113, 0.6); }
-.i18n-live-editor__sidebar { position: fixed; top: 0; right: 0; max-width: 100vw; height: 100vh; background: #1e1e2e; color: #cdd6f4; z-index: 99999; transform: translateX(100%); transition: transform 0.3s ease; display: flex; flex-direction: column; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3); }
-.i18n-live-editor__sidebar--open { transform: translateX(0); }
-.i18n-live-editor__header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #313244; background: #181825; }
-.i18n-live-editor__header h2 { margin: 0; font-size: 18px; font-weight: 600; }
-.i18n-live-editor__close { background: none; border: none; color: #6c7086; cursor: pointer; padding: 4px; display: flex; border-radius: 4px; }
-.i18n-live-editor__close:hover { background: #313244; color: #cdd6f4; }
-.i18n-live-editor__save-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: rgba(245, 158, 11, 0.1); border-bottom: 1px solid rgba(245, 158, 11, 0.25); font-size: 13px; color: #f59e0b; font-weight: 500; }
-.i18n-live-editor__save-actions { display: flex; gap: 8px; }
-.i18n-live-editor__btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #313244; background: #313244; color: #cdd6f4; cursor: pointer; font-size: 13px; font-weight: 500; }
-.i18n-live-editor__btn:hover { background: #45475a; }
-.i18n-live-editor__btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.i18n-live-editor__btn--primary { background: #3b82f6; border-color: #3b82f6; color: white; }
-.i18n-live-editor__btn--primary:hover { background: #2563eb; }
-.i18n-live-editor__btn--ghost { background: transparent; border-color: #6c7086; color: #a6adc8; }
-.i18n-live-editor__btn--full { width: 100%; }
-.i18n-live-editor__mode-toggle { display: flex; padding: 12px 20px; gap: 8px; border-bottom: 1px solid #313244; background: #181825; }
-.i18n-live-editor__mode-toggle button { flex: 1; padding: 8px 12px; border: 1px solid #313244; border-radius: 6px; background: #1e1e2e; color: #6c7086; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; }
-.i18n-live-editor__mode-toggle button:hover { border-color: #45475a; color: #a6adc8; }
-.i18n-live-editor__mode-toggle button.active { background: #3b82f6; border-color: #3b82f6; color: white; }
-.i18n-live-editor__search { padding: 12px 20px; border-bottom: 1px solid #313244; }
-.i18n-live-editor__search input { width: 100%; padding: 10px 12px; border: 1px solid #313244; border-radius: 6px; background: #181825; color: #cdd6f4; font-size: 14px; }
-.i18n-live-editor__search input:focus { outline: none; border-color: #3b82f6; }
-.i18n-live-editor__search input::placeholder { color: #6c7086; }
-.i18n-live-editor__actions { display: flex; gap: 8px; padding: 12px 20px; border-bottom: 1px solid #313244; }
-.i18n-live-editor__actions .i18n-live-editor__btn--primary { flex: 1; }
-.i18n-live-editor__form { padding: 16px 20px; background: #181825; border-bottom: 1px solid #313244; }
-.i18n-live-editor__form-group { margin-bottom: 12px; }
-.i18n-live-editor__form-group label { display: block; margin-bottom: 4px; font-size: 12px; color: #a6adc8; font-weight: 500; }
-.i18n-live-editor__form-group input, .i18n-live-editor__form-group select { width: 100%; padding: 8px 12px; border: 1px solid #313244; border-radius: 6px; background: #1e1e2e; color: #cdd6f4; font-size: 13px; }
-.i18n-live-editor__form-group input:focus, .i18n-live-editor__form-group select:focus { outline: none; border-color: #3b82f6; }
-.i18n-live-editor__error { padding: 12px 20px; background: #f87171; color: white; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.i18n-live-editor__error button { background: rgba(255, 255, 255, 0.2); border: none; color: white; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-.i18n-live-editor__loading { padding: 40px 20px; text-align: center; color: #6c7086; }
-.i18n-live-editor__content { flex: 1; overflow-y: auto; padding: 12px 0; }
-.i18n-live-editor__file-group { margin-bottom: 8px; }
-.i18n-live-editor__file-header { padding: 8px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #89b4fa; background: #181825; position: sticky; top: 0; z-index: 1; }
-.i18n-live-editor__key { border-bottom: 1px solid #313244; transition: background 0.3s; }
-.i18n-live-editor__key--highlighted { background: rgba(59, 130, 246, 0.12); animation: i18n-highlight-pulse 0.5s ease-out; }
-@keyframes i18n-highlight-pulse { 0% { background: rgba(59, 130, 246, 0.3); } 100% { background: rgba(59, 130, 246, 0.12); } }
-.i18n-live-editor__key-header { padding: 10px 20px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-.i18n-live-editor__key-header:hover { background: #313244; }
-.i18n-live-editor__key-arrow { font-size: 10px; color: #6c7086; width: 16px; }
-.i18n-live-editor__key-name { font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace; font-size: 13px; color: #f9e2af; flex: 1; }
-.i18n-live-editor__missing-badge { width: 16px; height: 16px; border-radius: 50%; background: #f87171; color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.i18n-live-editor__dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
-.i18n-live-editor__key-values { padding: 8px 20px 12px 44px; background: #181825; }
-.i18n-live-editor__locale-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.i18n-live-editor__locale-row:last-child { margin-bottom: 0; }
-.i18n-live-editor__locale-label { width: 28px; font-size: 12px; color: #a6adc8; font-weight: 500; }
-.i18n-live-editor__locale-label--dirty { color: #f59e0b; }
-.i18n-live-editor__locale-label--missing { color: #f87171; }
-.i18n-live-editor__value-input { flex: 1; padding: 8px 10px; border: 1px solid #313244; border-radius: 4px; background: #1e1e2e; color: #cdd6f4; font-size: 13px; }
-.i18n-live-editor__value-input:focus { outline: none; border-color: #3b82f6; background: #262637; }
-.i18n-live-editor__value-input--dirty { border-color: #f59e0b; }
-.i18n-live-editor__value-input--missing { border-color: #f87171; border-style: dashed; background: rgba(248, 113, 113, 0.05); }
-.i18n-live-editor__value-input--missing::placeholder { color: #f87171; font-style: italic; }
-.i18n-live-editor__empty { padding: 40px 20px; text-align: center; color: #6c7086; }
-</style>

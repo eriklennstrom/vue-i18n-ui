@@ -30,8 +30,8 @@
  * ```
  */
 
-export { i18nLiveEditorVite } from './vite-plugin'
 export { i18nLiveEditorPlugin } from './plugin'
+export { setupDevtools, refreshDevtools } from './devtools'
 export type { VueI18nLiveEditorOptions, VitePluginOptions } from './types'
 
 // Re-export shared types

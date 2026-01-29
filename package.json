@@ -24,30 +24,42 @@
   },
   "exports": {
     ".": {
-      "import": "./dist/nuxt/module.mjs",
-      "require": "./dist/nuxt/module.cjs"
+      "import": "./dist/module.mjs",
+      "require": "./dist/module.cjs"
     },
     "./nuxt": {
-      "import": "./dist/nuxt/module.mjs",
-      "require": "./dist/nuxt/module.cjs"
+      "import": "./dist/module.mjs",
+      "require": "./dist/module.cjs"
     },
     "./vue": {
       "import": "./dist/vue/index.mjs",
       "require": "./dist/vue/index.cjs"
+    },
+    "./vue/vite-plugin": {
+      "import": "./dist/vue/vite-plugin.mjs",
+      "require": "./dist/vue/vite-plugin.cjs"
     }
   },
-  "main": "./dist/nuxt/module.cjs",
-  "module": "./dist/nuxt/module.mjs",
-  "types": "./dist/types.d.ts",
+  "main": "./dist/module.cjs",
+  "module": "./dist/module.mjs",
+  "types": "./dist/module.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "unbuild",
+    "build": "pnpm run build:nuxt && pnpm run build:vue && pnpm run build:vite-plugin && pnpm run build:types",
+    "build:nuxt": "unbuild",
+    "build:vue": "vite build -c vite.build.config.mjs",
+    "build:vite-plugin": "esbuild src/vue/vite-plugin.ts --bundle --platform=node --format=esm --target=node18 --external:vite --external:node:fs/promises --external:node:path --outfile=dist/vue/vite-plugin.mjs && esbuild src/vue/vite-plugin.ts --bundle --platform=node --format=cjs --target=node18 --external:vite --external:node:fs/promises --external:node:path --outfile=dist/vue/vite-plugin.cjs",
+    "build:types": "vue-tsc --project tsconfig.vue.json --declaration --emitDeclarationOnly",
+    "dev:build": "pnpm run build",
     "dev": "nuxi dev playground",
     "dev:prepare": "unbuild --stub && nuxi prepare playground",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vue/devtools-api": "^6.5.0"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
@@ -68,11 +80,16 @@
     "@nuxt/schema": "^3.14.0",
     "@nuxtjs/i18n": "^9.0.0",
     "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^5.0.0",
+    "@vue/compiler-sfc": "^3.5.0",
+    "esbuild": "^0.25.12",
+    "vue-tsc": "^3.1.0",
     "nuxt": "^3.14.0",
     "typescript": "^5.6.0",
     "unbuild": "^2.0.0",
     "vite": "^5.0.0",
     "vue": "^3.5.0",
     "vue-i18n": "^9.0.0"
-  }
+  },
+  "packageManager": "pnpm@10.28.0+sha512.05df71d1421f21399e053fde567cea34d446fa02c76571441bfc1c7956e98e363088982d940465fd34480d4d90a0668bc12362f8aa88000a64e83d0b0e47be48"
 }
