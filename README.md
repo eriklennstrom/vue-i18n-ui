@@ -61,9 +61,50 @@ export default defineNuxtConfig({
 
 The editor automatically detects your i18n configuration and only runs in development mode.
 
-### Vue 3 (Coming Soon)
+### Vue 3 + Vite
 
-Support for plain Vue 3 + vue-i18n is planned for a future release.
+For plain Vue 3 with vue-i18n, you need both the Vite plugin (for API endpoints) and the Vue plugin (for the UI).
+
+**1. Add the Vite plugin** in `vite.config.ts`:
+
+```typescript
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import { i18nLiveEditorVite } from 'i18n-live-editor/vue'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    i18nLiveEditorVite({
+      localesDir: 'src/locales',  // Path to your locale files
+      defaultLocale: 'en',
+      locales: ['en', 'fr'],      // Optional: auto-detected if not specified
+    }),
+  ],
+})
+```
+
+**2. Add the Vue plugin** in `main.ts`:
+
+```typescript
+import { createApp } from 'vue'
+import { createI18n } from 'vue-i18n'
+import { i18nLiveEditorPlugin } from 'i18n-live-editor/vue'
+import App from './App.vue'
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'en',
+  // ... your i18n config
+})
+
+const app = createApp(App)
+app.use(i18n)
+app.use(i18nLiveEditorPlugin, {
+  i18n: i18n.global,  // Pass the i18n instance
+})
+app.mount('#app')
+```
 
 ## Configuration
 
