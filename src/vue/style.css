@@ -78,6 +78,19 @@
 .i18n-live-editor__value-input--missing::placeholder { color: #f87171; font-style: italic; }
 .i18n-live-editor__empty { padding: 40px 20px; text-align: center; color: #6c7086; }
 
+/* Import/Export styles */
+.i18n-live-editor__import-export { border-bottom: 1px solid #313244; }
+.i18n-live-editor__dropdown { position: relative; flex: 1; }
+.i18n-live-editor__dropdown .i18n-live-editor__btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.i18n-live-editor__dropdown-menu { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #313244; border: 1px solid #45475a; border-radius: 6px; overflow: hidden; z-index: 10; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.i18n-live-editor__dropdown-menu button { width: 100%; padding: 10px 12px; border: none; background: none; color: #cdd6f4; cursor: pointer; font-size: 13px; text-align: left; }
+.i18n-live-editor__dropdown-menu button:hover { background: #45475a; }
+.i18n-live-editor__dropdown-menu button:first-child { border-bottom: 1px solid #45475a; }
+.i18n-live-editor__import-message { padding: 10px 20px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.i18n-live-editor__import-message--success { background: rgba(34, 197, 94, 0.1); color: #22c55e; border-bottom: 1px solid rgba(34, 197, 94, 0.25); }
+.i18n-live-editor__import-message--error { background: rgba(248, 113, 113, 0.1); color: #f87171; border-bottom: 1px solid rgba(248, 113, 113, 0.25); }
+.i18n-live-editor__import-message button { background: rgba(255, 255, 255, 0.1); border: none; color: inherit; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
 /* Highlight styles for translation elements on the page */
 .i18n-live-editor-open [data-i18n-key] {
   cursor: pointer !important;

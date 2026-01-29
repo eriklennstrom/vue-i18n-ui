@@ -13,7 +13,15 @@ export default defineEventHandler(async (event) => {
   // Get locales from query param, or use configured locales
   let locales: string[]
 
-  if (query.locales && typeof query.locales === 'string') {
+  if (query.locales === 'all') {
+    // Fetch all available locales from directory
+    try {
+      const localeDirs = await readdir(localesDir)
+      locales = localeDirs.filter(d => !d.startsWith('.'))
+    } catch {
+      locales = [config.defaultLocale || 'en']
+    }
+  } else if (query.locales && typeof query.locales === 'string') {
     // Use specified locales (default locale should be first)
     locales = query.locales.split(',').filter(Boolean)
   } else if (config.locales?.length > 0) {

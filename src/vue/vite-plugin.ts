@@ -57,7 +57,15 @@ export function i18nLiveEditorVite(options: VitePluginOptions): Plugin {
           const localesParam = url.searchParams.get('locales')
 
           let locales: string[]
-          if (localesParam) {
+          if (localesParam === 'all') {
+            // Fetch all available locales from directory
+            try {
+              const dirs = await readdir(resolvedLocalesDir)
+              locales = dirs.filter(d => !d.startsWith('.'))
+            } catch {
+              locales = [defaultLocale]
+            }
+          } else if (localesParam) {
             locales = localesParam.split(',').filter(Boolean)
           } else if (configuredLocales) {
             locales = [defaultLocale, ...configuredLocales.filter(l => l !== defaultLocale)]

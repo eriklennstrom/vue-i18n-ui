@@ -47,6 +47,8 @@
     "dist"
   ],
   "scripts": {
+    "prepack": "pnpm run build",
+    "prepare": "pnpm run build",
     "build": "pnpm run build:nuxt && pnpm run build:vue && pnpm run build:vite-plugin && pnpm run build:types",
     "build:nuxt": "unbuild",
     "build:vue": "vite build -c vite.build.config.mjs",
