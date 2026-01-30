@@ -9,12 +9,12 @@ import type { I18nLiveEditorOptions, I18nConfig } from '../shared/types'
 
 export type { I18nLiveEditorOptions }
 
-const logger = useLogger('i18n-live-editor')
+const logger = useLogger('vue-i18n-ui')
 
 export default defineNuxtModule<I18nLiveEditorOptions>({
   meta: {
-    name: 'i18n-live-editor',
-    configKey: 'i18nLiveEditor',
+    name: 'vue-i18n-ui',
+    configKey: 'vueI18nUi',
     compatibility: {
       nuxt: '>=3.0.0',
     },
@@ -43,7 +43,7 @@ export default defineNuxtModule<I18nLiveEditorOptions>({
     }
 
     // Make config available to runtime
-    nuxt.options.runtimeConfig.public.i18nLiveEditor = {
+    nuxt.options.runtimeConfig.public.vueI18nUi = {
       ...options,
       localesDir: i18nConfig.localesDir,
       defaultLocale: i18nConfig.defaultLocale,
@@ -51,7 +51,7 @@ export default defineNuxtModule<I18nLiveEditorOptions>({
     }
 
     // Also make it available server-side (for API routes)
-    nuxt.options.runtimeConfig.i18nLiveEditor = {
+    nuxt.options.runtimeConfig.vueI18nUi = {
       localesDir: i18nConfig.localesDir,
       defaultLocale: i18nConfig.defaultLocale,
       locales: i18nConfig.locales,
@@ -65,18 +65,18 @@ export default defineNuxtModule<I18nLiveEditorOptions>({
 
     // Add server API handlers
     addServerHandler({
-      route: '/api/_i18n-live-editor/translations',
+      route: '/api/_vue-i18n-ui/translations',
       method: 'get',
       handler: resolve('./nuxt/runtime/server/api/translations.get'),
     })
 
     addServerHandler({
-      route: '/api/_i18n-live-editor/save',
+      route: '/api/_vue-i18n-ui/save',
       method: 'post',
       handler: resolve('./nuxt/runtime/server/api/save.post'),
     })
 
-    logger.success('i18n Live Editor loaded')
+    logger.success('vue-i18n-ui loaded')
     logger.info(`  Locales directory: ${i18nConfig.localesDir}`)
     logger.info(`  Default locale: ${i18nConfig.defaultLocale}`)
     logger.info(`  Available locales: ${i18nConfig.locales.map(l => l.code).join(', ')}`)
@@ -137,14 +137,14 @@ function extractI18nConfig(nuxt: any, options: I18nLiveEditorOptions): I18nConfi
 // Augment Nuxt types
 declare module '@nuxt/schema' {
   interface PublicRuntimeConfig {
-    i18nLiveEditor: I18nLiveEditorOptions & {
+    vueI18nUi: I18nLiveEditorOptions & {
       localesDir: string
       defaultLocale: string
       locales: Array<{ code: string; name?: string; files?: string[] }>
     }
   }
   interface RuntimeConfig {
-    i18nLiveEditor: {
+    vueI18nUi: {
       localesDir: string
       defaultLocale: string
       locales: Array<{ code: string; name?: string; files?: string[] }>

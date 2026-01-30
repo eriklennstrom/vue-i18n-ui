@@ -1,5 +1,5 @@
 {
-  "name": "i18n-live-editor-playground",
+  "name": "vue-i18n-ui-playground",
   "private": true,
   "scripts": {
     "dev": "nuxi dev",

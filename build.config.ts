@@ -1,7 +1,14 @@
 import { defineBuildConfig } from 'unbuild'
+import { fileURLToPath } from 'node:url'
+import { dirname, resolve } from 'node:path'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
 
 export default defineBuildConfig({
   failOnWarn: false,
+  alias: {
+    'vue-i18n-ui/shared': resolve(__dirname, 'src/shared'),
+  },
   entries: [
     // Nuxt module
     {

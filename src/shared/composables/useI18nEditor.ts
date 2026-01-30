@@ -184,7 +184,7 @@ export function useI18nEditor(options: I18nEditorOptions): {
         acceptNode: (node) => {
           const parent = node.parentElement
           if (!parent) return NodeFilter.FILTER_REJECT
-          if (parent.closest('.i18n-live-editor')) return NodeFilter.FILTER_REJECT
+          if (parent.closest('.vue-i18n-ui')) return NodeFilter.FILTER_REJECT
           if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') return NodeFilter.FILTER_REJECT
           if (node.textContent?.trim()) return NodeFilter.FILTER_ACCEPT
           return NodeFilter.FILTER_REJECT
@@ -770,7 +770,7 @@ export function useI18nEditor(options: I18nEditorOptions): {
   watch(showExportDropdown, (show) => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement
-      if (!target.closest('.i18n-live-editor__dropdown')) {
+      if (!target.closest('.vue-i18n-ui__dropdown')) {
         showExportDropdown.value = false
       }
     }

@@ -1,8 +1,6 @@
-# i18n Live Editor
+# vue-i18n-ui
 
 A visual translation editor for Vue and Nuxt applications. Edit your i18n translations in real-time during development without leaving your browser.
-
-![i18n Live Editor](https://via.placeholder.com/800x400?text=i18n+Live+Editor+Screenshot)
 
 ## Features
 
@@ -19,13 +17,13 @@ A visual translation editor for Vue and Nuxt applications. Edit your i18n transl
 
 ```bash
 # npm
-npm install i18n-live-editor --save-dev
+npm install vue-i18n-ui --save-dev
 
 # yarn
-yarn add -D i18n-live-editor
+yarn add -D vue-i18n-ui
 
 # pnpm
-pnpm add -D i18n-live-editor
+pnpm add -D vue-i18n-ui
 ```
 
 ## Usage
@@ -38,7 +36,7 @@ Add the module to your `nuxt.config.ts`:
 export default defineNuxtConfig({
   modules: [
     '@nuxtjs/i18n',
-    'i18n-live-editor', // Add after @nuxtjs/i18n
+    'vue-i18n-ui', // Add after @nuxtjs/i18n
   ],
 
   i18n: {
@@ -51,7 +49,7 @@ export default defineNuxtConfig({
   },
 
   // Optional: customize the editor
-  i18nLiveEditor: {
+  vueI18nUi: {
     position: 'bottom-right',
     sidebarWidth: 420,
     shortcut: 'ctrl+shift+i',
@@ -70,12 +68,12 @@ For plain Vue 3 with vue-i18n, you need both the Vite plugin (for API endpoints)
 ```typescript
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { i18nLiveEditorVite } from 'i18n-live-editor/vue/vite-plugin'
+import { vueI18nUiVite } from 'vue-i18n-ui/vue/vite-plugin'
 
 export default defineConfig({
   plugins: [
     vue(),
-    i18nLiveEditorVite({
+    vueI18nUiVite({
       localesDir: 'src/locales',  // Path to your locale files
       defaultLocale: 'en',
       locales: ['en', 'fr'],      // Optional: auto-detected if not specified
@@ -89,7 +87,7 @@ export default defineConfig({
 ```typescript
 import { createApp } from 'vue'
 import { createI18n } from 'vue-i18n'
-import { i18nLiveEditorPlugin } from 'i18n-live-editor/vue'
+import { vueI18nUiPlugin } from 'vue-i18n-ui/vue'
 import App from './App.vue'
 
 const i18n = createI18n({
@@ -100,7 +98,7 @@ const i18n = createI18n({
 
 const app = createApp(App)
 app.use(i18n)
-app.use(i18nLiveEditorPlugin, {
+app.use(vueI18nUiPlugin, {
   i18n: i18n.global,  // Pass the i18n instance
 })
 app.mount('#app')
@@ -180,8 +178,8 @@ The editor writes directly to your translation JSON files, so:
 
 The module creates two server endpoints (dev only):
 
-- `GET /api/_i18n-live-editor/translations` - Fetch all translations
-- `POST /api/_i18n-live-editor/save` - Save a translation
+- `GET /api/_vue-i18n-ui/translations` - Fetch all translations
+- `POST /api/_vue-i18n-ui/save` - Save a translation
 
 ## Troubleshooting
 
@@ -208,7 +206,7 @@ Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md)
 
 ```bash
 # Clone the repo
-git clone https://github.com/eriklennstrom/i18n-live-editor.git
+git clone https://github.com/eriklennstrom/vue-i18n-ui.git
 
 # Install dependencies
 pnpm install

@@ -14,7 +14,8 @@
     "lib": ["ESNext", "DOM"],
     "types": ["node"],
     "paths": {
-      "#imports": ["./playground/.nuxt/imports.d.ts"]
+      "#imports": ["./playground/.nuxt/imports.d.ts"],
+      "vue-i18n-ui/shared/*": ["./src/shared/*"]
     }
   },
   "include": ["src/**/*"],

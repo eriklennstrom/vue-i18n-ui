@@ -3,29 +3,30 @@ import { createApp, h } from 'vue'
 import I18nLiveEditorVue from './components/I18nLiveEditorVue.vue'
 import type { VueI18nLiveEditorOptions } from './types'
 import { setupDevtools } from './devtools'
-import styles from './style.css?raw'
+import { highlightStyles } from 'vue-i18n-ui/shared/styles/highlight'
+import { editorStyles } from 'vue-i18n-ui/shared/styles/editor'
 
 /**
- * Vue plugin that mounts the i18n Live Editor
+ * Vue plugin that mounts the vue-i18n-ui editor
  *
  * @example
  * ```ts
  * // main.ts
  * import { createApp } from 'vue'
  * import { createI18n } from 'vue-i18n'
- * import { i18nLiveEditorPlugin } from 'i18n-live-editor/vue'
+ * import { vueI18nUiPlugin } from 'vue-i18n-ui/vue'
  *
  * const i18n = createI18n({ ... })
  * const app = createApp(App)
  *
  * app.use(i18n)
- * app.use(i18nLiveEditorPlugin, {
+ * app.use(vueI18nUiPlugin, {
  *   i18n: i18n.global,
  *   localesDir: 'src/locales',
  * })
  * ```
  */
-export const i18nLiveEditorPlugin = {
+export const vueI18nUiPlugin = {
   install(app: App, options: VueI18nLiveEditorOptions = {}) {
     const {
       enabled = true,
@@ -33,7 +34,7 @@ export const i18nLiveEditorPlugin = {
       sidebarWidth = 420,
       shortcut = 'ctrl+shift+i',
       showToggle = true,
-      apiBase = '/_i18n-live-editor',
+      apiBase = '/_vue-i18n-ui',
       i18n,
     } = options
 
@@ -49,12 +50,12 @@ export const i18nLiveEditorPlugin = {
     }
 
     const ensureStyles = () => {
-      const styleId = 'i18n-live-editor-styles'
+      const styleId = 'vue-i18n-ui-styles'
       if (document.getElementById(styleId)) return
       try {
         const style = document.createElement('style')
         style.id = styleId
-        style.textContent = styles
+        style.textContent = highlightStyles + editorStyles
         document.head.appendChild(style)
       } catch {
         // Ignore style injection failures in non-browser/bundled environments
@@ -65,7 +66,7 @@ export const i18nLiveEditorPlugin = {
       ensureStyles()
       // Create container
       const container = document.createElement('div')
-      container.id = 'i18n-live-editor-root'
+      container.id = 'vue-i18n-ui-root'
       document.body.appendChild(container)
 
       // Create and mount the editor

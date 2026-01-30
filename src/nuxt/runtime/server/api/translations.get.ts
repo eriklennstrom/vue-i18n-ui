@@ -2,11 +2,11 @@ import { defineEventHandler, getQuery } from 'h3'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { useRuntimeConfig } from '#imports'
-import { flattenObject } from '../../../../shared/utils'
-import type { TranslationEntry, TranslationsResponse } from '../../../../shared/types'
+import { flattenObject } from 'vue-i18n-ui/shared/utils'
+import type { TranslationEntry, TranslationsResponse } from 'vue-i18n-ui/shared/types'
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig().i18nLiveEditor
+  const config = useRuntimeConfig().vueI18nUi
   const localesDir = resolve(process.cwd(), config.localesDir)
   const query = getQuery(event)
 
@@ -70,11 +70,11 @@ export default defineEventHandler(async (event) => {
               allKeys[key][locale] = value
             }
           } catch {
-            console.error(`[i18n-live-editor] Failed to parse ${filePath}`)
+            console.error(`[vue-i18n-ui] Failed to parse ${filePath}`)
           }
         }
       } catch {
-        console.warn(`[i18n-live-editor] Locale directory not found: ${localeDir}`)
+        console.warn(`[vue-i18n-ui] Locale directory not found: ${localeDir}`)
       }
     }
 
@@ -86,7 +86,7 @@ export default defineEventHandler(async (event) => {
 
     return response
   } catch (error) {
-    console.error('[i18n-live-editor] Failed to read translations:', error)
+    console.error('[vue-i18n-ui] Failed to read translations:', error)
     throw createError({
       statusCode: 500,
       message: 'Failed to read translations',

@@ -7,7 +7,8 @@
  */
 
 import { onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useI18nEditor } from '../../shared/composables/useI18nEditor'
+import { useI18nEditor } from 'vue-i18n-ui/shared/composables/useI18nEditor'
+import { highlightStyles } from 'vue-i18n-ui/shared/styles/highlight'
 
 // ============================================================================
 // Props
@@ -25,7 +26,7 @@ const props = withDefaults(defineProps<{
   sidebarWidth: 420,
   shortcut: 'ctrl+shift+i',
   showToggle: true,
-  apiBase: '/_i18n-live-editor',
+  apiBase: '/_vue-i18n-ui',
 })
 
 // ============================================================================
@@ -42,7 +43,7 @@ function getI18nLocales(): string[] {
       return i18n.locales.value.map((l: any) => typeof l === 'string' ? l : l.code)
     }
   } catch (e) {
-    console.warn('[i18n-live-editor] Could not get locales:', e)
+    console.warn('[vue-i18n-ui] Could not get locales:', e)
   }
   return ['en']
 }
@@ -53,7 +54,7 @@ function getDefaultLocale(): string {
     if (i18n?.fallbackLocale?.value) return i18n.fallbackLocale.value
     if (i18n?.fallbackLocale) return typeof i18n.fallbackLocale === 'string' ? i18n.fallbackLocale : 'en'
   } catch (e) {
-    console.warn('[i18n-live-editor] Could not get default locale:', e)
+    console.warn('[vue-i18n-ui] Could not get default locale:', e)
   }
   return 'en'
 }
@@ -64,7 +65,7 @@ function getCurrentLocale(): string {
     if (i18n?.locale?.value) return i18n.locale.value
     if (i18n?.locale) return typeof i18n.locale === 'string' ? i18n.locale : 'en'
   } catch (e) {
-    console.warn('[i18n-live-editor] Could not get current locale:', e)
+    console.warn('[vue-i18n-ui] Could not get current locale:', e)
   }
   return 'en'
 }
@@ -99,7 +100,7 @@ function updateLiveTranslation(key: string, locale: string, value: string): void
       i18n.setLocaleMessage(locale, root)
     }
   } catch (e) {
-    console.warn('[i18n-live-editor] Could not update live translation:', e)
+    console.warn('[vue-i18n-ui] Could not update live translation:', e)
   }
 }
 
@@ -137,42 +138,18 @@ const {
 
 function injectHighlightStyles(): void {
   // Use a separate ID for fallback highlight styles (in case plugin wasn't used)
-  if (document.getElementById('i18n-live-editor-highlight-styles')) return
+  if (document.getElementById('vue-i18n-ui-highlight-styles')) return
   // Also skip if main styles already include highlights
-  if (document.getElementById('i18n-live-editor-styles')) return
+  if (document.getElementById('vue-i18n-ui-styles')) return
 
   const style = document.createElement('style')
-  style.id = 'i18n-live-editor-highlight-styles'
-  style.textContent = `
-    .i18n-live-editor-open [data-i18n-key] {
-      cursor: pointer !important;
-      transition: outline 0.15s ease, background 0.15s ease !important;
-    }
-    .i18n-live-editor-open [data-i18n-key]:hover {
-      outline: 2px dashed rgba(59, 130, 246, 0.5) !important;
-      outline-offset: 2px !important;
-      background: rgba(59, 130, 246, 0.05) !important;
-    }
-    [data-i18n-key].i18n-editing {
-      outline: 2px solid rgba(59, 130, 246, 0.8) !important;
-      outline-offset: 2px !important;
-      background: rgba(59, 130, 246, 0.1) !important;
-    }
-    [data-i18n-key].i18n-edited {
-      outline: 2px solid rgba(245, 158, 11, 0.6) !important;
-      outline-offset: 2px !important;
-      background: rgba(245, 158, 11, 0.08) !important;
-    }
-    [data-i18n-key].i18n-editing.i18n-edited {
-      outline: 2px solid rgba(34, 197, 94, 0.8) !important;
-      background: rgba(34, 197, 94, 0.1) !important;
-    }
-  `
+  style.id = 'vue-i18n-ui-highlight-styles'
+  style.textContent = highlightStyles
   document.head.appendChild(style)
 }
 
 function removeHighlightStyles(): void {
-  document.getElementById('i18n-live-editor-highlight-styles')?.remove()
+  document.getElementById('vue-i18n-ui-highlight-styles')?.remove()
 }
 
 // MutationObserver for tracking DOM changes
@@ -197,7 +174,7 @@ function setupMutationObserver(): void {
     // Check if any mutations are outside our editor
     const hasRelevantChanges = mutations.some(mutation => {
       const target = mutation.target as Element
-      if (target.closest?.('.i18n-live-editor')) return false
+      if (target.closest?.('.vue-i18n-ui')) return false
 
       // Check for added/removed nodes or text content changes
       if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
@@ -240,7 +217,7 @@ function handlePageClick(event: MouseEvent): void {
   if (!isOpen.value || !translations.value) return
 
   const target = event.target as HTMLElement
-  if (target.closest('.i18n-live-editor')) return
+  if (target.closest('.vue-i18n-ui')) return
 
   const markedElement = target.closest('[data-i18n-key]') as HTMLElement | null
   let foundKey: string | null = markedElement?.getAttribute('data-i18n-key') || null
@@ -349,7 +326,7 @@ onUnmounted(() => {
   document.removeEventListener('keydown', handleKeydown)
   removeHighlightStyles()
   disconnectMutationObserver()
-  document.body.classList.remove('i18n-live-editor-open')
+  document.body.classList.remove('vue-i18n-ui-open')
   document.querySelectorAll('[data-i18n-key]').forEach(el => {
     el.removeAttribute('data-i18n-key')
     el.classList.remove('i18n-editing', 'i18n-edited')
@@ -358,27 +335,27 @@ onUnmounted(() => {
 
 watch(isOpen, (open) => {
   if (open) {
-    document.body.classList.add('i18n-live-editor-open')
+    document.body.classList.add('vue-i18n-ui-open')
     if (translations.value) {
       detectPageTranslations()
       nextTick(() => markTranslationElements())
     }
   } else {
-    document.body.classList.remove('i18n-live-editor-open')
+    document.body.classList.remove('vue-i18n-ui-open')
   }
 })
 </script>
 
 <template>
-  <div class="i18n-live-editor">
+  <div class="vue-i18n-ui">
     <!-- Toggle button -->
     <button
       v-if="showToggle"
-      class="i18n-live-editor__toggle"
+      class="vue-i18n-ui__toggle"
       :class="{
-        'i18n-live-editor__toggle--open': isOpen,
-        'i18n-live-editor__toggle--dirty': hasDirtyChanges,
-        [`i18n-live-editor__toggle--${position}`]: true,
+        'vue-i18n-ui__toggle--open': isOpen,
+        'vue-i18n-ui__toggle--dirty': hasDirtyChanges,
+        [`vue-i18n-ui__toggle--${position}`]: true,
       }"
       @click="isOpen ? (isOpen = false) : openSidebar()"
       title="Toggle i18n Live Editor"
@@ -388,60 +365,60 @@ watch(isOpen, (open) => {
         <path d="M2 12h20" />
         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
       </svg>
-      <span v-if="hasDirtyChanges" class="i18n-live-editor__badge">{{ dirtyCount }}</span>
+      <span v-if="hasDirtyChanges" class="vue-i18n-ui__badge">{{ dirtyCount }}</span>
     </button>
 
     <!-- Hint -->
-    <div v-if="isOpen" class="i18n-live-editor__hint" :class="[`i18n-live-editor__hint--${position}`]">
+    <div v-if="isOpen" class="vue-i18n-ui__hint" :class="[`vue-i18n-ui__hint--${position}`]">
       <div>Click on text to edit (Esc to close)</div>
-      <div class="i18n-live-editor__legend">
-        <span><span class="i18n-live-editor__dot i18n-live-editor__dot--blue"></span>Editing</span>
-        <span><span class="i18n-live-editor__dot i18n-live-editor__dot--orange"></span>Changed</span>
-        <span><span class="i18n-live-editor__dot i18n-live-editor__dot--red"></span>Missing</span>
+      <div class="vue-i18n-ui__legend">
+        <span><span class="vue-i18n-ui__dot vue-i18n-ui__dot--blue"></span>Editing</span>
+        <span><span class="vue-i18n-ui__dot vue-i18n-ui__dot--orange"></span>Changed</span>
+        <span><span class="vue-i18n-ui__dot vue-i18n-ui__dot--red"></span>Missing</span>
       </div>
     </div>
 
     <!-- Sidebar -->
     <div
-      class="i18n-live-editor__sidebar"
-      :class="{ 'i18n-live-editor__sidebar--open': isOpen }"
+      class="vue-i18n-ui__sidebar"
+      :class="{ 'vue-i18n-ui__sidebar--open': isOpen }"
       :style="{ width: `${sidebarWidth}px` }"
     >
-      <div class="i18n-live-editor__header">
+      <div class="vue-i18n-ui__header">
         <h2>i18n Live Editor</h2>
-        <button class="i18n-live-editor__close" @click="isOpen = false">
+        <button class="vue-i18n-ui__close" @click="isOpen = false">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div v-if="hasDirtyChanges" class="i18n-live-editor__save-bar">
+      <div v-if="hasDirtyChanges" class="vue-i18n-ui__save-bar">
         <span>{{ dirtyCount }} unsaved change{{ dirtyCount > 1 ? 's' : '' }}</span>
-        <div class="i18n-live-editor__save-actions">
-          <button class="i18n-live-editor__btn i18n-live-editor__btn--ghost" @click="discardChanges" :disabled="saving">Discard</button>
-          <button class="i18n-live-editor__btn i18n-live-editor__btn--primary" @click="saveAllChanges" :disabled="saving">{{ saving ? 'Saving...' : 'Save All' }}</button>
+        <div class="vue-i18n-ui__save-actions">
+          <button class="vue-i18n-ui__btn vue-i18n-ui__btn--ghost" @click="discardChanges" :disabled="saving">Discard</button>
+          <button class="vue-i18n-ui__btn vue-i18n-ui__btn--primary" @click="saveAllChanges" :disabled="saving">{{ saving ? 'Saving...' : 'Save All' }}</button>
         </div>
       </div>
 
-      <div class="i18n-live-editor__mode-toggle">
+      <div class="vue-i18n-ui__mode-toggle">
         <button :class="{ active: pageOnlyMode }" @click="pageOnlyMode = true">This Page ({{ pageKeysCount }})</button>
         <button :class="{ active: !pageOnlyMode }" @click="pageOnlyMode = false">All ({{ totalKeys }})</button>
       </div>
 
-      <div class="i18n-live-editor__search">
+      <div class="vue-i18n-ui__search">
         <input v-model="searchQuery" type="text" placeholder="Search keys or values..." />
       </div>
 
-      <div class="i18n-live-editor__actions">
-        <button class="i18n-live-editor__btn i18n-live-editor__btn--primary" @click="showAddForm = !showAddForm">{{ showAddForm ? 'Cancel' : '+ Add New Key' }}</button>
-        <button class="i18n-live-editor__btn" @click="fetchTranslations" :disabled="loading">Refresh</button>
+      <div class="vue-i18n-ui__actions">
+        <button class="vue-i18n-ui__btn vue-i18n-ui__btn--primary" @click="showAddForm = !showAddForm">{{ showAddForm ? 'Cancel' : '+ Add New Key' }}</button>
+        <button class="vue-i18n-ui__btn" @click="fetchTranslations" :disabled="loading">Refresh</button>
       </div>
 
-      <div class="i18n-live-editor__actions i18n-live-editor__import-export">
-        <div class="i18n-live-editor__dropdown">
+      <div class="vue-i18n-ui__actions vue-i18n-ui__import-export">
+        <div class="vue-i18n-ui__dropdown">
           <button
-            class="i18n-live-editor__btn"
+            class="vue-i18n-ui__btn"
             @click="showExportDropdown = !showExportDropdown"
             :disabled="exporting"
           >
@@ -450,12 +427,12 @@ watch(isOpen, (open) => {
               <path d="M6 9l6 6 6-6"/>
             </svg>
           </button>
-          <div v-if="showExportDropdown" class="i18n-live-editor__dropdown-menu">
+          <div v-if="showExportDropdown" class="vue-i18n-ui__dropdown-menu">
             <button @click="exportAsCSV">Export as CSV</button>
             <button @click="exportAsJSON">Export as JSON</button>
           </div>
         </div>
-        <button class="i18n-live-editor__btn" @click="handleImportClick" :disabled="importing">
+        <button class="vue-i18n-ui__btn" @click="handleImportClick" :disabled="importing">
           {{ importing ? 'Importing...' : 'Import' }}
         </button>
         <input
@@ -467,62 +444,62 @@ watch(isOpen, (open) => {
         />
       </div>
 
-      <div v-if="importMessage" class="i18n-live-editor__import-message" :class="`i18n-live-editor__import-message--${importMessage.type}`">
+      <div v-if="importMessage" class="vue-i18n-ui__import-message" :class="`vue-i18n-ui__import-message--${importMessage.type}`">
         {{ importMessage.text }}
         <button @click="importMessage = null">Dismiss</button>
       </div>
 
-      <div v-if="showAddForm" class="i18n-live-editor__form">
-        <div class="i18n-live-editor__form-group">
+      <div v-if="showAddForm" class="vue-i18n-ui__form">
+        <div class="vue-i18n-ui__form-group">
           <label>Key name:</label>
           <input v-model="newKeyName" type="text" placeholder="e.g., buttons.submit" />
         </div>
-        <div class="i18n-live-editor__form-group">
+        <div class="vue-i18n-ui__form-group">
           <label>File:</label>
           <select v-model="newKeyFile">
             <option v-for="file in translations?.files" :key="file" :value="file">{{ file }}</option>
           </select>
         </div>
-        <div v-for="locale in translations?.locales" :key="locale" class="i18n-live-editor__form-group">
+        <div v-for="locale in translations?.locales" :key="locale" class="vue-i18n-ui__form-group">
           <label>{{ locale }}:</label>
           <input v-model="newKeyValues[locale]" type="text" :placeholder="`Value for ${locale}`" />
         </div>
-        <button class="i18n-live-editor__btn i18n-live-editor__btn--primary i18n-live-editor__btn--full" @click="addNewKey">Add Key</button>
+        <button class="vue-i18n-ui__btn vue-i18n-ui__btn--primary vue-i18n-ui__btn--full" @click="addNewKey">Add Key</button>
       </div>
 
-      <div v-if="error" class="i18n-live-editor__error">
+      <div v-if="error" class="vue-i18n-ui__error">
         {{ error }}
         <button @click="error = null">Dismiss</button>
       </div>
 
-      <div v-if="loading" class="i18n-live-editor__loading">Loading translations...</div>
+      <div v-if="loading" class="vue-i18n-ui__loading">Loading translations...</div>
 
-      <div v-else class="i18n-live-editor__content">
-        <div v-for="(items, file) in keysByFile" :key="file" class="i18n-live-editor__file-group">
-          <div class="i18n-live-editor__file-header">{{ file }}</div>
+      <div v-else class="vue-i18n-ui__content">
+        <div v-for="(items, file) in keysByFile" :key="file" class="vue-i18n-ui__file-group">
+          <div class="vue-i18n-ui__file-header">{{ file }}</div>
 
           <div
             v-for="{ key, entry } in items"
             :key="key"
             :data-key="key"
-            class="i18n-live-editor__key"
-            :class="{ 'i18n-live-editor__key--highlighted': highlightedKey === key }"
+            class="vue-i18n-ui__key"
+            :class="{ 'vue-i18n-ui__key--highlighted': highlightedKey === key }"
           >
-            <div class="i18n-live-editor__key-header" @click="toggleKey(key)">
-              <span class="i18n-live-editor__key-arrow">{{ expandedKeys.has(key) ? '▼' : '▶' }}</span>
-              <span class="i18n-live-editor__key-name">{{ key }}</span>
-              <span v-if="translations?.locales.some(l => !entry[l] && !isDirty(key, l))" class="i18n-live-editor__missing-badge" title="Missing translations">!</span>
-              <span v-if="translations?.locales.some(l => isDirty(key, l))" class="i18n-live-editor__dirty-dot" />
+            <div class="vue-i18n-ui__key-header" @click="toggleKey(key)">
+              <span class="vue-i18n-ui__key-arrow">{{ expandedKeys.has(key) ? '▼' : '▶' }}</span>
+              <span class="vue-i18n-ui__key-name">{{ key }}</span>
+              <span v-if="translations?.locales.some(l => !entry[l] && !isDirty(key, l))" class="vue-i18n-ui__missing-badge" title="Missing translations">!</span>
+              <span v-if="translations?.locales.some(l => isDirty(key, l))" class="vue-i18n-ui__dirty-dot" />
             </div>
 
-            <div v-if="expandedKeys.has(key)" class="i18n-live-editor__key-values">
-              <div v-for="locale in translations?.locales" :key="locale" class="i18n-live-editor__locale-row">
-                <span class="i18n-live-editor__locale-label" :class="{ 'i18n-live-editor__locale-label--dirty': isDirty(key, locale), 'i18n-live-editor__locale-label--missing': !entry[locale] && !isDirty(key, locale) }">{{ locale }}:</span>
+            <div v-if="expandedKeys.has(key)" class="vue-i18n-ui__key-values">
+              <div v-for="locale in translations?.locales" :key="locale" class="vue-i18n-ui__locale-row">
+                <span class="vue-i18n-ui__locale-label" :class="{ 'vue-i18n-ui__locale-label--dirty': isDirty(key, locale), 'vue-i18n-ui__locale-label--missing': !entry[locale] && !isDirty(key, locale) }">{{ locale }}:</span>
                 <input
                   :value="entry[locale] || ''"
                   type="text"
-                  class="i18n-live-editor__value-input"
-                  :class="{ 'i18n-live-editor__value-input--dirty': isDirty(key, locale), 'i18n-live-editor__value-input--missing': !entry[locale] && !isDirty(key, locale) }"
+                  class="vue-i18n-ui__value-input"
+                  :class="{ 'vue-i18n-ui__value-input--dirty': isDirty(key, locale), 'vue-i18n-ui__value-input--missing': !entry[locale] && !isDirty(key, locale) }"
                   :data-locale="locale"
                   :placeholder="!entry[locale] ? 'Missing - click to add' : ''"
                   @input="handleInputChange(key, locale, $event, entry.file, getOriginalValue(key, locale, entry[locale] || ''))"
@@ -534,7 +511,7 @@ watch(isOpen, (open) => {
           </div>
         </div>
 
-        <div v-if="Object.keys(filteredKeys).length === 0 && !loading" class="i18n-live-editor__empty">
+        <div v-if="Object.keys(filteredKeys).length === 0 && !loading" class="vue-i18n-ui__empty">
           {{ searchQuery ? 'No keys match your search' : pageOnlyMode ? 'No translations detected on this page' : 'No translations found' }}
         </div>
       </div>

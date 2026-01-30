@@ -1,17 +1,17 @@
 /**
- * i18n Live Editor - Vue Plugin
+ * vue-i18n-ui - Vue Plugin
  *
  * For use with Vue 3 + vue-i18n (without Nuxt)
  *
  * @example
  * ```ts
  * // vite.config.ts
- * import { i18nLiveEditorVite } from 'i18n-live-editor/vue'
+ * import { vueI18nUiVite } from 'vue-i18n-ui/vue/vite-plugin'
  *
  * export default defineConfig({
  *   plugins: [
  *     vue(),
- *     i18nLiveEditorVite({
+ *     vueI18nUiVite({
  *       localesDir: 'src/locales',
  *       defaultLocale: 'en',
  *     }),
@@ -22,15 +22,15 @@
  * @example
  * ```ts
  * // main.ts
- * import { i18nLiveEditorPlugin } from 'i18n-live-editor/vue'
+ * import { vueI18nUiPlugin } from 'vue-i18n-ui/vue'
  *
- * app.use(i18nLiveEditorPlugin, {
+ * app.use(vueI18nUiPlugin, {
  *   i18n: i18n.global,
  * })
  * ```
  */
 
-export { i18nLiveEditorPlugin } from './plugin'
+export { vueI18nUiPlugin } from './plugin'
 export { setupDevtools, refreshDevtools } from './devtools'
 export type { VueI18nLiveEditorOptions, VitePluginOptions } from './types'
 
@@ -41,4 +41,4 @@ export type {
   TranslationsResponse,
   SaveTranslationRequest,
   DirtyChange,
-} from '../shared/types'
+} from 'vue-i18n-ui/shared/types'

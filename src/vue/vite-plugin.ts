@@ -1,22 +1,22 @@
 import type { Plugin, ViteDevServer } from 'vite'
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, resolve, dirname } from 'node:path'
-import { flattenObject, setNestedValue, detectIndent, isPathSafe } from '../shared/utils'
-import type { TranslationsResponse, SaveTranslationRequest } from '../shared/types'
+import { flattenObject, setNestedValue, detectIndent, isPathSafe } from 'vue-i18n-ui/shared/utils'
+import type { TranslationsResponse, SaveTranslationRequest } from 'vue-i18n-ui/shared/types'
 import type { VitePluginOptions } from './types'
 
 /**
- * Vite plugin that provides API endpoints for the i18n Live Editor
+ * Vite plugin that provides API endpoints for vue-i18n-ui
  *
  * @example
  * ```ts
  * // vite.config.ts
- * import { i18nLiveEditorVite } from 'i18n-live-editor/vue'
+ * import { vueI18nUiVite } from 'vue-i18n-ui/vue/vite-plugin'
  *
  * export default defineConfig({
  *   plugins: [
  *     vue(),
- *     i18nLiveEditorVite({
+ *     vueI18nUiVite({
  *       localesDir: 'src/locales',
  *       defaultLocale: 'en',
  *       locales: ['en', 'fr'],
@@ -25,18 +25,18 @@ import type { VitePluginOptions } from './types'
  * })
  * ```
  */
-export function i18nLiveEditorVite(options: VitePluginOptions): Plugin {
+export function vueI18nUiVite(options: VitePluginOptions): Plugin {
   const {
     localesDir,
     defaultLocale = 'en',
     locales: configuredLocales,
-    apiBase = '/_i18n-live-editor',
+    apiBase = '/_vue-i18n-ui',
   } = options
 
   let resolvedLocalesDir: string
 
   return {
-    name: 'i18n-live-editor',
+    name: 'vue-i18n-ui',
     apply: 'serve', // Only run in dev mode
 
     configResolved(config) {
@@ -105,7 +105,7 @@ export function i18nLiveEditorVite(options: VitePluginOptions): Plugin {
                     allKeys[key][locale] = value
                   }
                 } catch (e) {
-                  console.error(`[i18n-live-editor] Failed to parse ${filePath}`)
+                  console.error(`[vue-i18n-ui] Failed to parse ${filePath}`)
                 }
               }
             } catch {
@@ -122,7 +122,7 @@ export function i18nLiveEditorVite(options: VitePluginOptions): Plugin {
           res.setHeader('Content-Type', 'application/json')
           res.end(JSON.stringify(response))
         } catch (error) {
-          console.error('[i18n-live-editor] Failed to read translations:', error)
+          console.error('[vue-i18n-ui] Failed to read translations:', error)
           res.statusCode = 500
           res.end(JSON.stringify({ message: 'Failed to read translations' }))
         }
@@ -192,7 +192,7 @@ export function i18nLiveEditorVite(options: VitePluginOptions): Plugin {
           res.setHeader('Content-Type', 'application/json')
           res.end(JSON.stringify({ success: true, key, locale, file }))
         } catch (error) {
-          console.error('[i18n-live-editor] Failed to save:', error)
+          console.error('[vue-i18n-ui] Failed to save:', error)
           res.statusCode = 500
           res.end(JSON.stringify({ message: 'Failed to save translation' }))
         }

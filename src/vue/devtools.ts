@@ -1,8 +1,8 @@
 // @ts-nocheck - @vue/devtools-api types have circular reference issues
 import type { App } from 'vue'
 
-const INSPECTOR_ID = 'i18n-live-editor'
-const PLUGIN_ID = 'i18n-live-editor-devtools'
+const INSPECTOR_ID = 'vue-i18n-ui'
+const PLUGIN_ID = 'vue-i18n-ui-devtools'
 
 interface I18nDevtoolsState {
   translations: Record<string, Record<string, string>>
@@ -26,9 +26,9 @@ export async function setupDevtools(app: App, i18n: any): Promise<void> {
   setupDevtoolsPlugin(
     {
       id: PLUGIN_ID,
-      label: 'i18n Live Editor',
-      packageName: 'i18n-live-editor',
-      homepage: 'https://github.com/eriklennstrom/i18n-live-editor',
+      label: 'vue-i18n-ui',
+      packageName: 'vue-i18n-ui',
+      homepage: 'https://github.com/eriklennstrom/vue-i18n-ui',
       app,
       enableEarlyProxy: true,
     },
@@ -169,7 +169,7 @@ function updateStateFromI18n(): void {
       flattenMessages(messages, '', locale)
     }
   } catch (e) {
-    console.warn('[i18n-live-editor] Failed to update devtools state:', e)
+    console.warn('[vue-i18n-ui] Failed to update devtools state:', e)
   }
 }
 
@@ -250,7 +250,7 @@ function updateTranslation(key: string, locale: string, value: string): void {
     }
     state.translations[key][locale] = value
   } catch (e) {
-    console.warn('[i18n-live-editor] Failed to update translation:', e)
+    console.warn('[vue-i18n-ui] Failed to update translation:', e)
   }
 }
 

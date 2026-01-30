@@ -1,4 +1,4 @@
-import type { I18nLiveEditorOptions } from '../shared/types'
+import type { I18nLiveEditorOptions } from 'vue-i18n-ui/shared/types'
 
 export interface VueI18nLiveEditorOptions extends I18nLiveEditorOptions {
   /**
@@ -9,7 +9,7 @@ export interface VueI18nLiveEditorOptions extends I18nLiveEditorOptions {
 
   /**
    * Base URL for the API endpoints
-   * @default '/_i18n-live-editor'
+   * @default '/_vue-i18n-ui'
    */
   apiBase?: string
 }
@@ -34,7 +34,7 @@ export interface VitePluginOptions {
 
   /**
    * API route prefix
-   * @default '/_i18n-live-editor'
+   * @default '/_vue-i18n-ui'
    */
   apiBase?: string
 }

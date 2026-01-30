@@ -2,11 +2,11 @@ import { defineEventHandler, readBody, createError } from 'h3'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { useRuntimeConfig } from '#imports'
-import { setNestedValue, detectIndent, isPathSafe } from '../../../../shared/utils'
-import type { SaveTranslationRequest } from '../../../../shared/types'
+import { setNestedValue, detectIndent, isPathSafe } from 'vue-i18n-ui/shared/utils'
+import type { SaveTranslationRequest } from 'vue-i18n-ui/shared/types'
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig().i18nLiveEditor
+  const config = useRuntimeConfig().vueI18nUi
   const body = await readBody<SaveTranslationRequest>(event)
 
   if (!body.locale || !body.key || body.value === undefined || !body.file) {
@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
       indent = detectIndent(content)
       json = JSON.parse(content)
     } catch (err) {
-      console.log(`[i18n-live-editor] Creating new file: ${filePath}`)
+      console.log(`[vue-i18n-ui] Creating new file: ${filePath}`)
     }
 
     // Set the nested value
@@ -62,7 +62,7 @@ export default defineEventHandler(async (event) => {
 
     return { success: true, key, locale, file }
   } catch (error) {
-    console.error('[i18n-live-editor] Failed to save translation:', error)
+    console.error('[vue-i18n-ui] Failed to save translation:', error)
     throw createError({
       statusCode: 500,
       message: error instanceof Error ? error.message : 'Failed to save translation',

@@ -1,6 +1,6 @@
 {
-  "name": "i18n-live-editor",
-  "version": "0.1.0",
+  "name": "vue-i18n-ui",
+  "version": "0.1.0-alpha.5",
   "description": "Visual i18n translation editor for Vue and Nuxt development",
   "keywords": [
     "vue",
@@ -16,11 +16,11 @@
   "author": "Erik Lennstrom",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eriklennstrom/i18n-live-editor.git"
+    "url": "git+https://github.com/eriklennstrom/vue-i18n-ui.git"
   },
-  "homepage": "https://github.com/eriklennstrom/i18n-live-editor#readme",
+  "homepage": "https://github.com/eriklennstrom/vue-i18n-ui#readme",
   "bugs": {
-    "url": "https://github.com/eriklennstrom/i18n-live-editor/issues"
+    "url": "https://github.com/eriklennstrom/vue-i18n-ui/issues"
   },
   "exports": {
     ".": {
@@ -38,6 +38,26 @@
     "./vue/vite-plugin": {
       "import": "./dist/vue/vite-plugin.mjs",
       "require": "./dist/vue/vite-plugin.cjs"
+    },
+    "./shared/utils": {
+      "import": "./dist/shared/utils.mjs",
+      "types": "./dist/shared/utils.d.ts"
+    },
+    "./shared/types": {
+      "import": "./dist/shared/types.mjs",
+      "types": "./dist/shared/types.d.ts"
+    },
+    "./shared/styles/highlight": {
+      "import": "./dist/shared/styles/highlight.mjs",
+      "types": "./dist/shared/styles/highlight.d.ts"
+    },
+    "./shared/styles/editor": {
+      "import": "./dist/shared/styles/editor.mjs",
+      "types": "./dist/shared/styles/editor.d.ts"
+    },
+    "./shared/composables/useI18nEditor": {
+      "import": "./dist/shared/composables/useI18nEditor.mjs",
+      "types": "./dist/shared/composables/useI18nEditor.d.ts"
     }
   },
   "main": "./dist/module.cjs",
